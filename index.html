@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>МГТУ — AR-гид: Памятник Г.И. Носову</title>
+
+  <script src="https://cdn.jsdelivr.net/gh/aframevr/aframe@1.6.0/dist/aframe-master.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@master/aframe/build/aframe-ar.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --mgtu-dark-blue: #0B2A4A;
+      --mgtu-white: #FFFFFF;
+      --mgtu-accent: #4FA8D8;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Inter', system-ui, sans-serif; overflow: hidden; }
+
+    .logo-badge {
+      position: fixed; top: 16px; left: 16px; width: 60px; height: 60px;
+      z-index: 20; background: var(--mgtu-white); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); overflow: hidden;
+    }
+    .logo-badge img { width: 80%; height: 80%; object-fit: contain; }
+    .logo-fallback { color: var(--mgtu-dark-blue); font-weight: 800; font-size: 0.8rem; letter-spacing: 0.5px; }
+
+    .info-card {
+      position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 24px);
+      width: min(92%, 420px); background: rgba(11, 42, 74, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.55); border-radius: 16px;
+      padding: 16px 20px; color: var(--mgtu-white);
+      opacity: 0; pointer-events: none; transition: opacity 0.4s ease, transform 0.4s ease;
+      z-index: 20; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+    }
+    .info-card.visible { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+    .info-card h2 { margin: 0 0 6px; font-size: 1.05rem; font-weight: 700; }
+    .info-card h2 .accent { color: var(--mgtu-accent); }
+    .info-card p { margin: 0; font-size: 0.88rem; line-height: 1.45; opacity: 0.95; }
+
+    .hint-badge {
+      position: fixed; bottom: 16px; right: 16px; background: rgba(11, 42, 74, 0.85);
+      color: var(--mgtu-white); padding: 8px 14px; border-radius: 20px; font-size: 0.78rem;
+      z-index: 20; transition: opacity 0.3s ease; border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    .hint-badge.hidden { opacity: 0; pointer-events: none; }
+  </style>
+</head>
+
+<body>
+
+  <div class="logo-badge">
+    <img src="logo.png" alt="Логотип МГТУ"
+         onerror="this.parentElement.innerHTML='<span class=&quot;logo-fallback&quot;>МГТУ</span>'">
+  </div>
+
+  <div class="info-card" id="info-card">
+    <h2>Памятник <span class="accent">Г.И. Носову</span></h2>
+    <p>
+      У главного входа в университет. МГТУ основан в 1934 году как горно-металлургический
+      институт, а с 1951 года носит имя Г.И. Носова — легендарного директора Магнитогорского
+      металлургического комбината. Сегодня это многопрофильный вуз: 9 институтов и около
+      14 000 студентов.
+    </p>
+  </div>
+
+  <div class="hint-badge" id="hint">Наведите камеру на маркер</div>
+
+  <!--
+    МАРКЕР — единый кастомный маркер МГТУ (markers/mgtu-common.patt),
+    общий для всех точек экскурсии (см. предыдущие файлы гида).
+  -->
+  <a-scene
+    embedded
+    arjs="sourceType: webcam; debugUIEnabled: false; detectionMode: mono_and_matrix;"
+    vr-mode-ui="enabled: false"
+    renderer="logarithmicDepthBuffer: true;"
+  >
+    <a-entity light="type: ambient; color: #FFFFFF; intensity: 0.95"></a-entity>
+    <a-entity light="type: directional; color: #FFFFFF; intensity: 0.55" position="1 1.5 1"></a-entity>
+
+    <a-marker type="pattern" url="markers/mgtu-common.patt" marker-handler>
+
+      <!-- Вся диорама масштабируется одним числом -->
+      <a-entity id="campus-group" scale="0.4 0.4 0.4">
+
+        <!-- ПЛАТФОРМА: белая рамка + тёмно-синяя поверхность -->
+        <a-box width="2.0" height="0.05" depth="1.6" position="0 0.025 0" color="#FFFFFF"></a-box>
+        <a-box width="1.92" height="0.04" depth="1.52" position="0 0.07 0" color="#0B2A4A"></a-box>
+
+        <!-- ЗДАНИЕ -->
+        <a-box width="0.55" height="0.5" depth="0.4" position="0 0.34 -0.1" color="#FFFFFF"></a-box>
+        <a-cone radius-bottom="0.42" radius-top="0" height="0.22" segments-radial="4"
+                rotation="0 45 0" position="0 0.70 -0.1" color="#0B2A4A"></a-cone>
+
+        <!-- Колонны портика -->
+        <a-cylinder radius="0.022" height="0.3" color="#ECECEC" position="-0.18 0.24 0.1"></a-cylinder>
+        <a-cylinder radius="0.022" height="0.3" color="#ECECEC" position="-0.06 0.24 0.1"></a-cylinder>
+        <a-cylinder radius="0.022" height="0.3" color="#ECECEC" position="0.06 0.24 0.1"></a-cylinder>
+        <a-cylinder radius="0.022" height="0.3" color="#ECECEC" position="0.18 0.24 0.1"></a-cylinder>
+
+        <!-- Дверь -->
+        <a-box width="0.1" height="0.18" depth="0.02" position="0 0.18 0.11" color="#0B2A4A"></a-box>
+
+        <!-- ЁЛОЧКИ -->
+        <a-entity id="tree-container"></a-entity>
+
+        <!-- ПИНЫ С ФАКТАМИ -->
+        <a-entity id="pin-container"></a-entity>
+
+      </a-entity>
+    </a-marker>
+
+    <a-entity camera></a-entity>
+  </a-scene>
+
+  <script>
+    // ------------------------------------------------------------
+    // ЁЛОЧКИ — позиция (x,z), масштаб, оттенок зелёного.
+    // Платформа занимает примерно x:[-1,1], z:[-0.8,0.8] —
+    // не выходите за эти границы, чтобы ёлочка не "свисала" с края.
+    // ------------------------------------------------------------
+    var TREES = [
+      { x: -0.85, z: 0.55,  scale: 1.0,  color: '#1F6B3A' },
+      { x: 0.85,  z: 0.55,  scale: 0.85, color: '#2D7D46' },
+      { x: -0.85, z: -0.55, scale: 0.9,  color: '#2D7D46' },
+      { x: 0.85,  z: -0.55, scale: 1.1,  color: '#1F6B3A' },
+      { x: 0.45,  z: 0.68,  scale: 0.7,  color: '#1F6B3A' }
+    ];
+
+    function buildTrees() {
+      var container = document.getElementById('tree-container');
+      TREES.forEach(function (t) {
+        var wrap = document.createElement('a-entity');
+        wrap.setAttribute('position', t.x + ' 0.09 ' + t.z);
+
+        var trunk = document.createElement('a-cylinder');
+        trunk.setAttribute('radius', 0.02 * t.scale);
+        trunk.setAttribute('height', 0.08 * t.scale);
+        trunk.setAttribute('color', '#5B3A22');
+        trunk.setAttribute('position', '0 ' + (0.04 * t.scale) + ' 0');
+        wrap.appendChild(trunk);
+
+        var foliage = document.createElement('a-cone');
+        foliage.setAttribute('radius-bottom', 0.12 * t.scale);
+        foliage.setAttribute('radius-top', '0');
+        foliage.setAttribute('height', 0.28 * t.scale);
+        foliage.setAttribute('segments-radial', '8');
+        foliage.setAttribute('color', t.color);
+        foliage.setAttribute('position', '0 ' + (0.08 * t.scale + 0.14 * t.scale) + ' 0');
+        wrap.appendChild(foliage);
+
+        container.appendChild(wrap);
+      });
+    }
+
+    // ------------------------------------------------------------
+    // ПИНЫ — каждый: точка-якорь (anchorX/Z), высота бейджа (badgeY),
+    // короткая надпись на бейдже (value) и подпись рядом (label).
+    // tagOffsetX/Y — смещение подписи относительно бейджа.
+    // ------------------------------------------------------------
+    var PINS = [
+      { anchorX: -0.3, anchorZ: 0.15,  badgeY: 0.95, value: '1934', label: 'Год основания',
+        tagOffsetX: -0.32, tagOffsetY: -0.07 },
+      { anchorX: 0.32,  anchorZ: -0.05, badgeY: 1.05, value: '9', label: 'Институтов',
+        tagOffsetX: 0.34, tagOffsetY: -0.05 },
+      { anchorX: 0.35,  anchorZ: 0.28,  badgeY: 0.88, value: '14 000+', label: 'Студентов',
+        tagOffsetX: -0.05, tagOffsetY: -0.16 }
+    ];
+
+    function buildPins() {
+      var container = document.getElementById('pin-container');
+
+      PINS.forEach(function (p) {
+        var anchorY = 0.09;
+
+        // Соединительная "стойка" от земли к бейджу
+        var pole = document.createElement('a-cylinder');
+        pole.setAttribute('radius', '0.006');
+        pole.setAttribute('height', p.badgeY - anchorY);
+        pole.setAttribute('color', '#0B2A4A');
+        pole.setAttribute('position', p.anchorX + ' ' + ((p.badgeY + anchorY) / 2) + ' ' + p.anchorZ);
+        container.appendChild(pole);
+
+        // Бейдж — диск, всегда повёрнутый к камере
+        var badgeWrap = document.createElement('a-entity');
+        badgeWrap.setAttribute('position', p.anchorX + ' ' + p.badgeY + ' ' + p.anchorZ);
+        badgeWrap.setAttribute('face-camera', '');
+
+        var disc = document.createElement('a-cylinder');
+        disc.setAttribute('radius', '0.11');
+        disc.setAttribute('height', '0.018');
+        disc.setAttribute('rotation', '90 0 0');
+        disc.setAttribute('color', '#FFFFFF');
+        badgeWrap.appendChild(disc);
+
+        var discInner = document.createElement('a-cylinder');
+        discInner.setAttribute('radius', '0.095');
+        discInner.setAttribute('height', '0.02');
+        discInner.setAttribute('rotation', '90 0 0');
+        discInner.setAttribute('color', '#0B2A4A');
+        discInner.setAttribute('position', '0 0 0.001');
+        badgeWrap.appendChild(discInner);
+
+        var text = document.createElement('a-text');
+        text.setAttribute('value', p.value);
+        text.setAttribute('align', 'center');
+        text.setAttribute('color', '#FFFFFF');
+        text.setAttribute('width', '0.9');
+        text.setAttribute('position', '0 0 0.013');
+        badgeWrap.appendChild(text);
+
+        container.appendChild(badgeWrap);
+
+        // Подпись-тег рядом с бейджем
+        var tagWrap = document.createElement('a-entity');
+        tagWrap.setAttribute('position',
+          (p.anchorX + p.tagOffsetX) + ' ' + (p.badgeY + p.tagOffsetY) + ' ' + p.anchorZ);
+        tagWrap.setAttribute('face-camera', '');
+
+        var tagPlane = document.createElement('a-plane');
+        tagPlane.setAttribute('width', '0.34');
+        tagPlane.setAttribute('height', '0.09');
+        tagPlane.setAttribute('color', '#FFFFFF');
+        tagPlane.setAttribute('material', 'shader: flat; side: double');
+        tagWrap.appendChild(tagPlane);
+
+        var tagText = document.createElement('a-text');
+        tagText.setAttribute('value', p.label);
+        tagText.setAttribute('align', 'center');
+        tagText.setAttribute('color', '#0B2A4A');
+        tagText.setAttribute('width', '0.95');
+        tagText.setAttribute('position', '0 0 0.01');
+        tagWrap.appendChild(tagText);
+
+        container.appendChild(tagWrap);
+      });
+    }
+
+    // Разворачивает сущность к камере только по горизонтали (azimuth),
+    // чтобы бейджи и подписи всегда читались, не "падая" набок.
+    AFRAME.registerComponent('face-camera', {
+      tick: function () {
+        var cam = this.el.sceneEl.camera;
+        if (!cam) return;
+        var camPos = new THREE.Vector3();
+        cam.getWorldPosition(camPos);
+        var myPos = new THREE.Vector3();
+        this.el.object3D.getWorldPosition(myPos);
+        var dx = camPos.x - myPos.x;
+        var dz = camPos.z - myPos.z;
+        this.el.object3D.rotation.y = Math.atan2(dx, dz);
+      }
+    });
+
+    document.querySelector('a-scene').addEventListener('loaded', function () {
+      buildTrees();
+      buildPins();
+    });
+
+    AFRAME.registerComponent('marker-handler', {
+      init: function () {
+        var infoCard = document.getElementById('info-card');
+        var hint = document.getElementById('hint');
+
+        this.el.addEventListener('markerFound', function () {
+          infoCard.classList.add('visible');
+          hint.classList.add('hidden');
+        });
+
+        this.el.addEventListener('markerLost', function () {
+          infoCard.classList.remove('visible');
+          hint.classList.remove('hidden');
+        });
+      }
+    });
+  </script>
+
+</body>
+</html>
